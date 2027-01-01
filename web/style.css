@@ -1,0 +1,128 @@
+@font-face { font-family: "Alfa Slab One"; src: url(fonts/alfa-slab-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Zilla Slab"; src: url(fonts/zilla-slab-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+
+/* Registered so the felt can fade when a new one is unlocked. */
+@property --felt { syntax: "<color>"; inherits: true; initial-value: #1c4437; }
+@property --tray { syntax: "<color>"; inherits: true; initial-value: #0f2a22; }
+@property --well { syntax: "<color>"; inherits: true; initial-value: #18382e; }
+
+:root {
+  --ivory: #f5ecd7;
+  --size: min(calc(100vw - 32px), calc(100dvh - 236px), 540px);
+  --gap: calc(var(--size) * .026);
+  --cell: calc((var(--size) - var(--gap) * 5) / 4);
+  --depth: calc(var(--size) * .013);
+  transition: --felt 1.6s ease, --tray 1.6s ease, --well 1.6s ease;
+  background: var(--felt);
+  color: var(--ivory);
+  font: 600 17px/1.35 "Zilla Slab", Rockwell, Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-felt="1"] { --felt: #17455a; --tray: #0c2937; --well: #14394a; }
+:root[data-felt="2"] { --felt: #2f3766; --tray: #1a1f40; --well: #272e57; }
+:root[data-felt="3"] { --felt: #5b2438; --tray: #361220; --well: #4b1d2e; }
+:root[data-felt="4"] { --felt: #2b2724; --tray: #161311; --well: #231f1c; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { user-select: none; -webkit-user-select: none; }
+
+main {
+  min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  touch-action: none;
+}
+header { width: var(--size); min-width: 264px; display: flex; align-items: flex-end; justify-content: space-between; }
+h1 { font: 400 clamp(38px, 11vmin, 62px)/.95 "Alfa Slab One", Rockwell, serif; letter-spacing: -.01em; }
+dl { display: flex; gap: 22px; text-align: right; }
+dl div { position: relative; min-width: 56px; }
+dt { font-size: 15px; opacity: .8; line-height: 1.1; }
+dd { font: 400 25px/1.1 "Alfa Slab One", Rockwell, serif; font-variant-numeric: tabular-nums; }
+.gain { position: absolute; right: 0; top: -2px; font: 400 21px/1 "Alfa Slab One", serif; color: #f6c22f; pointer-events: none; }
+
+#stage { perspective: 1100px; }
+#board {
+  position: relative; width: var(--size); height: var(--size);
+  background: var(--tray);
+  border-radius: calc(var(--size) * .032);
+  box-shadow: 0 var(--depth) 0 color-mix(in srgb, var(--tray) 70%, #000);
+  cursor: grab;
+}
+#board:active { cursor: grabbing; }
+#cells { position: absolute; inset: var(--gap); display: grid; grid-template-columns: repeat(4, var(--cell)); gap: var(--gap); }
+#cells i { height: var(--cell); background: var(--well); border-radius: calc(var(--cell) * .11); }
+#tiles { position: absolute; left: var(--gap); top: var(--gap); }
+
+.tile {
+  position: absolute; left: 0; top: 0;
+  width: var(--cell); height: calc(var(--cell) - var(--depth));
+  display: grid; place-items: center;
+  border-radius: calc(var(--cell) * .11);
+  background: var(--face); color: var(--ink);
+  box-shadow: 0 var(--depth) 0 var(--edge), inset 0 calc(var(--depth) * .35) 0 rgb(255 255 255 / .28);
+  font: 400 calc(var(--cell) * var(--fs, .46))/1 "Alfa Slab One", Rockwell, serif;
+  will-change: transform;
+  transition: filter .35s;
+}
+.tile[data-len="3"] { --fs: .36; }
+.tile[data-len="4"] { --fs: .285; }
+.tile[data-len="5"] { --fs: .23; }
+.tile[data-len="6"] { --fs: .19; }
+.tile.spent { filter: saturate(.25) brightness(.62); }
+
+/* 2048 gets a slow glint, and it is the only tile that does. */
+.tile[data-v="2048"]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / .32) 50%, transparent 58%) no-repeat 150% 0 / 300% 100%;
+  animation: glint 3.6s ease-in-out infinite;
+}
+@keyframes glint { 0%, 55% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
+
+#message { min-height: 24px; text-align: center; transition: opacity .2s; }
+
+nav, .row { display: flex; gap: 10px; justify-content: center; }
+button {
+  --b: var(--tray);
+  min-height: 44px; padding: 0 17px; border: 0; border-radius: 8px;
+  background: var(--b); color: var(--ivory); font: inherit; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--b) 68%, #000);
+  transition: transform .07s, box-shadow .07s;
+  touch-action: manipulation;
+}
+button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+button:disabled { color: color-mix(in srgb, var(--ivory) 45%, transparent); cursor: default; }
+button:focus-visible { outline: 3px solid #f6c22f; outline-offset: 3px; }
+.primary { --b: #f6c22f; color: #432c05; }
+#sound { min-width: 103px; }
+
+#over {
+  position: absolute; z-index: 1000; left: 8%; right: 8%; top: 50%;
+  padding: 24px 16px 26px; text-align: center; color: #33261a;
+  background: var(--ivory); border-radius: 12px; box-shadow: 0 8px 0 #b9a987;
+  transform: translateY(-50%);
+  animation: drop .5s cubic-bezier(.2, 1.4, .4, 1) both; cursor: default;
+}
+#over[hidden] { display: none; }
+#over h2 { font: 400 clamp(22px, 6vmin, 30px)/1.1 "Alfa Slab One", serif; }
+#over p { margin: 8px 0 18px; }
+#over button:not(.primary) { --b: #e2d3b0; color: #33261a; }
+@keyframes drop { from { opacity: 0; transform: translateY(-95%) rotate(-3deg); } }
+
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --size: min(calc(100dvh - 36px), 50vw); }
+  main { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: center; column-gap: 28px; }
+  #stage { grid-row: 1 / span 4; grid-column: 1; }
+  header { width: auto; flex-direction: column; align-items: flex-start; gap: 10px; }
+  dl { text-align: left; }
+  nav { flex-wrap: wrap; justify-content: flex-start; max-width: 240px; }
+  #message { max-width: 240px; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile::after, #over { animation: none !important; }
+}
+button[hidden] { display: none; }

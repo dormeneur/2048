@@ -3,7 +3,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.io.ObjectInputFilter.Config;
 import java.util.Random;
 
 public class GameBoard extends JFrame {
@@ -102,13 +101,13 @@ public class GameBoard extends JFrame {
                     for (int row = 1; row < SIZE; row++) {
                         if (tiles[row][col].getValue() != 0) {
                             int targetRow = row;
-                            while (targetRow > 0 && tiles[targetRow - 1].getValue() == 0) {
+                            while (targetRow > 0 && tiles[targetRow - 1][col].getValue() == 0) {
                                 targetRow--; // Move up if the tile above is empty
                             }
-                            if (targetRow > 0 && tiles[targetRow - 1].getValue() == tiles[row][col].getValue() && !merged[targetRow - 1][col]) {
+                            if (targetRow > 0 && tiles[targetRow - 1][col].getValue() == tiles[row][col].getValue() && !merged[targetRow - 1][col]) {
                                 // Merge
-                                tiles[targetRow - 1].setValue(tiles[targetRow - 1].getValue() * 2);
-                                score += tiles[targetRow - 1].getValue();
+                                tiles[targetRow - 1][col].setValue(tiles[targetRow - 1][col].getValue() * 2);
+                                score += tiles[targetRow - 1][col].getValue();
                                 tiles[row][col].setValue(0);
                                 merged[targetRow - 1][col] = true; // Mark as merged
                                 moved = true;
@@ -127,13 +126,13 @@ public class GameBoard extends JFrame {
                     for (int row = SIZE - 2; row >= 0; row--) {
                         if (tiles[row][col].getValue() != 0) {
                             int targetRow = row;
-                            while (targetRow < SIZE - 1 && tiles[targetRow + 1].getValue() == 0) {
+                            while (targetRow < SIZE - 1 && tiles[targetRow + 1][col].getValue() == 0) {
                                 targetRow++; // Move down if the tile below is empty
                             }
-                            if (targetRow < SIZE - 1 && tiles[targetRow + 1].getValue() == tiles[row][col].getValue() && !merged[targetRow + 1][col]) {
+                            if (targetRow < SIZE - 1 && tiles[targetRow + 1][col].getValue() == tiles[row][col].getValue() && !merged[targetRow + 1][col]) {
                                 // Merge
-                                tiles[targetRow + 1].setValue(tiles[targetRow + 1].getValue() * 2);
-                                score += tiles[targetRow + 1].getValue();
+                                tiles[targetRow + 1][col].setValue(tiles[targetRow + 1][col].getValue() * 2);
+                                score += tiles[targetRow + 1][col].getValue();
                                 tiles[row][col].setValue(0);
                                 merged[targetRow + 1][col] = true; // Mark as merged
                                 moved = true;
